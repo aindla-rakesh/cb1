@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: cb1
+
+server:
+  port: 8013
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health"
+
+  endpoint:
+    health:
+      show-details: always
+
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      myCircuitBreakerServiceA:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 3
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 5
+        slidingWindowType: COUNT_BASED
+  retry:
+    instances:
+      myCircuitBreakerServiceA:
+        max-attempts: 3
+        wait-duration: 5s
+        retry-exceptions:
+          - java.lang.Exception
+
+  ratelimiter:
+    instances:
+      myCircuitBreakerServiceA:
+        registerHealthIndicator: false
+        limit-for-period: 10
+        limit-refresh-period: 10s
+        timeout-duration: 3s
+
+  timelimiter:
+     configs:
+      default:
+        timeout-duration: 4s
+        cancel-running-future: true
+     instances:
+       timeoutActivity:
+        base-config: default
